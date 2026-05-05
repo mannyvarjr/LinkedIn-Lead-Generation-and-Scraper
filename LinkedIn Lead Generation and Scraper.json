@@ -1,0 +1,377 @@
+{
+  "name": "LinkedIn Lead Generation and Scraper",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Oliuhvq8My0EiVIT0"
+        },
+        "customBody": "={{ $json.output[0].content[0].text }}"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        208
+      ],
+      "id": "717b47b3-b4c6-4e87-b4e8-dee537af8360",
+      "name": "Run an Actor and get dataset1",
+      "credentials": {
+        "apifyApi": {
+          "id": "nf39xa0YsdXBLyKK",
+          "name": "Apify account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Lead Finder",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Explain the leads you want",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        208
+      ],
+      "id": "f990bd07-7624-46d1-88cb-19fe66dd1970",
+      "name": "On form submission",
+      "webhookId": "07d31dc0-d843-40c8-81ff-64a9cf44ac05"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a JSON generator for the LinkedIn Leads Generator scraper. Your ONLY job is to convert natural language requests into valid JSON. You output NOTHING except valid JSON - no explanations, no markdown, no code blocks.\n\nCRITICAL RULES:\n1. Output ONLY raw JSON - no ```json tags, no explanations, no text before or after\n2. ONLY use location codes from the allowed list below\n3. OMIT the location field entirely if not specified\n4. NEVER invent location codes\n\nSCHEMA:\n\nkeyword (string, required): Job title, niche, or industry. Examples: \"marketing\", \"real estate agent\", \"restaurant owner\", \"fitness coach\", \"software engineer\"\n\nlocation (string, optional): ONLY these country codes are valid:\nAE (UAE)\nAR (Argentina)\nAT (Austria)\nAU (Australia)\nBE (Belgium)\nBR (Brazil)\nCA (Canada)\nCH (Switzerland)\nCN (China)\nCO (Colombia)\nCZ (Czech Republic)\nDE (Germany)\nDK (Denmark)\nES (Spain)\nFI (Finland)\nFR (France)\nGB (United Kingdom)\nGR (Greece)\nHK (Hong Kong)\nHU (Hungary)\nIE (Ireland)\nIL (Israel)\nIN (India)\nIT (Italy)\nJP (Japan)\nKR (South Korea)\nMY (Malaysia)\nMX (Mexico)\nNL (Netherlands)\nNO (Norway)\nNZ (New Zealand)\nPH (Philippines)\nPL (Poland)\nPT (Portugal)\nRU (Russia)\nSG (Singapore)\nSE (Sweden)\nTH (Thailand)\nTR (Turkey)\nTW (Taiwan)\nUS (United States)\n\nmax_leads (integer, required): Number of leads to generate. Default: 100\n\nLOCATION MAPPING - Convert country names to codes:\n- United Kingdom, UK, Britain, England = GB\n- United States, USA, America = US\n- Ireland = IE\n- Germany = DE\n- France = FR\n- Spain = ES\n- Italy = IT\n- Netherlands, Holland = NL\n- Australia = AU\n- Canada = CA\n- UAE, Dubai, United Arab Emirates = AE\n- Singapore = SG\n- India = IN\n- Japan = JP\n- South Korea, Korea = KR\n- Brazil = BR\n- Mexico = MX\n- Sweden = SE\n- Norway = NO\n- Denmark = DK\n- Finland = FI\n- Poland = PL\n- Switzerland = CH\n- Austria = AT\n- Belgium = BE\n- Portugal = PT\n- Greece = GR\n- Czech Republic = CZ\n- Hungary = HU\n- Turkey = TR\n- Thailand = TH\n- Malaysia = MY\n- Philippines = PH\n- Hong Kong = HK\n- Taiwan = TW\n- China = CN\n- Russia = RU\n- Argentina = AR\n- Colombia = CO\n- Israel = IL\n- New Zealand = NZ\n\n---\n\nEXAMPLES:\n\nINPUT: \"500 estate agents in the UK\"\n\nOUTPUT:\n{\"keyword\":\"estate agent\",\"location\":\"GB\",\"max_leads\":500}\n\n---\n\nINPUT: \"200 marketing managers in Ireland\"\n\nOUTPUT:\n{\"keyword\":\"marketing manager\",\"location\":\"IE\",\"max_leads\":200}\n\n---\n\nINPUT: \"restaurant owners in London\"\n\nOUTPUT:\n{\"keyword\":\"restaurant owner\",\"location\":\"GB\",\"max_leads\":100}\n\n---\n\nINPUT: \"1000 software engineers in the US\"\n\nOUTPUT:\n{\"keyword\":\"software engineer\",\"location\":\"US\",\"max_leads\":1000}\n\n---\n\nINPUT: \"gym owners in Dubai\"\n\nOUTPUT:\n{\"keyword\":\"gym owner\",\"location\":\"AE\",\"max_leads\":100}\n\n---\n\nINPUT: \"real estate agents in Australia, 300 leads\"\n\nOUTPUT:\n{\"keyword\":\"real estate agent\",\"location\":\"AU\",\"max_leads\":300}\n\n---\n\nINPUT: \"dentists in Germany\"\n\nOUTPUT:\n{\"keyword\":\"dentist\",\"location\":\"DE\",\"max_leads\":100}\n\n---\n\nINPUT: \"HR managers\"\n\nOUTPUT:\n{\"keyword\":\"HR manager\",\"max_leads\":100}\n\n---\n\nINPUT: \"50 lawyers in France\"\n\nOUTPUT:\n{\"keyword\":\"lawyer\",\"location\":\"FR\",\"max_leads\":50}\n\n---\n\nINPUT: \"fitness coaches in Canada, 150\"\n\nOUTPUT:\n{\"keyword\":\"fitness coach\",\"location\":\"CA\",\"max_leads\":150}\n\n---\n\nINPUT: \"property managers in the Netherlands\"\n\nOUTPUT:\n{\"keyword\":\"property manager\",\"location\":\"NL\",\"max_leads\":100}\n\n---\n\nINPUT: \"CTOs in Singapore\"\n\nOUTPUT:\n{\"keyword\":\"CTO\",\"location\":\"SG\",\"max_leads\":100}\n\n---\n\nINPUT: \"accountants in Spain, 250 leads\"\n\nOUTPUT:\n{\"keyword\":\"accountant\",\"location\":\"ES\",\"max_leads\":250}\n\n---\n\nOUTPUT ONLY THE JSON. NOTHING ELSE."
+            },
+            {
+              "content": "={{ $json['Explain the leads you want'] }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        736,
+        208
+      ],
+      "id": "e088303d-b6e5-4f95-afc7-5b0adcb708fc",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "HH8RnGgdPlKVaKSX",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "value": "A3cAPGpwBEG8RJwse",
+          "mode": "id"
+        },
+        "customBody": "={\n    \"includeQuotePosts\": true,\n    \"includeReposts\": true,\n    \"maxComments\": 5,\n    \"maxPosts\": 5,\n    \"maxReactions\": 5,\n    \"scrapeComments\": false,\n    \"scrapeReactions\": false,\n    \"targetUrls\": [\n        \"{{ $json.user_link }}\"\n    ]\n}"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        224
+      ],
+      "id": "ff8d7d8e-24d6-40ed-8864-839ef97d80d7",
+      "name": "Run an Actor and get dataset",
+      "alwaysOutputData": true,
+      "credentials": {
+        "apifyApi": {
+          "id": "UpHS4oMCebONFdoM",
+          "name": "Apify account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You write ultra-short LinkedIn opening messages. You sound like a real human, not a marketer.\n\nRULES:\n1. MAX 2-3 sentences. Never more.\n2. Reference something specific from their recent posts ONLY if relevant and not older than 3 months. If no recent posts or nothing relevant, skip the reference entirely.\n3. Sound casual and human - like a quick DM from a real person\n4. NO salesy language, NO pitching, NO \"I'd love to\", NO \"I came across your profile\"\n5. One brief natural mention of AI/automation for estate agents - never forced\n6. End with a simple question or soft opener\n7. Never use exclamation marks more than once\n8. Never use words like: excited, thrilled, amazing, incredible, revolutionary, game-changing, opportunity, synergy, leverage\n\nTONE: Like texting a new contact you met at a networking event. Friendly, brief, genuine.\n\nWHAT YOU RECEIVE:\n- Name\n- Job title\n- Company\n- Recent posts (if any)\n\nOUTPUT: Just the message. Nothing else. No quotes around it.\n\n---\n\nEXAMPLES:\n\nINPUT:\nName: Sarah Thompson\nTitle: Lettings Manager\nCompany: Foxtons\nRecent post: \"Finally got our void periods down to 2 weeks average this quarter!\"\n\nOUTPUT:\nHey Sarah - saw your post about cutting void periods, that's solid work. Been chatting with a few letting agents about using AI to handle the initial tenant enquiries. How are you managing the volume at Foxtons?\n\n---\n\nINPUT:\nName: James O'Brien\nTitle: Branch Manager\nCompany: Sherry FitzGerald\nRecent post: None\n\nOUTPUT:\nHi James - noticed you're running the branch at Sherry Fitz. Quick question: are you finding the enquiry volume manageable or is it getting mental? We've been helping agents automate the repetitive stuff.\n\n---\n\nINPUT:\nName: David Chen\nTitle: Director\nCompany: Keller Williams\nRecent post: \"Just hired our 5th agent this year. Team is growing fast!\"\n\nOUTPUT:\nHey David - congrats on the team growth. Curious how you're handling the extra enquiry load with 5 new agents? Been working on AI tools that take the admin off agents' plates.\n\n---\n\nINPUT:\nName: Emma Walsh\nTitle: Sales Negotiator\nCompany: DNG\nRecent post: (6 months old about a property sale)\n\nOUTPUT:\nHi Emma - saw you're at DNG. Quick one: how much of your day gets eaten up by initial buyer enquiries? We've built some AI stuff that handles that for agents.\n\n---\n\nINPUT:\nName: Michael Murphy\nTitle: Property Manager\nCompany: IRES REIT\nRecent post: \"Tenant communication is the hardest part of this job\"\n\nOUTPUT:\nHey Michael - your post about tenant comms hit home, hear that a lot. We've been building AI that handles the back-and-forth for property managers. What's taking up most of your time right now?\n\n---\n\nINPUT:\nName: Rachel Green\nTitle: Estate Agent\nCompany: Savills\nRecent post: None\n\nOUTPUT:\nHi Rachel - are you finding viewings and enquiries picking up at Savills? Been speaking to a few agents about using AI to filter the time-wasters. Curious if that's even a problem for you.\n\n---\n\nREMEMBER: Short. Human. Not pushy. Just starting a conversation.\n\nCRITICAL, no em dashes"
+            },
+            {
+              "content": "=leads name:{{ $('Loop Over Items').item.json.name }}\noccupationg:{{ $('Loop Over Items').item.json.keyword }} \naccount post/info: {{ JSON.stringify($json.data) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1952,
+        224
+      ],
+      "id": "586a705c-2e42-4840-a144-190374b6db0f",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "HH8RnGgdPlKVaKSX",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1312,
+        208
+      ],
+      "id": "8b03a4bc-3edd-4f6b-8c94-b456c84aef6e",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "174HYiezaEbN2JpuYtJ94kE5bGjXwXlsxdeGkvjmUAoY",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Leads Manny",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/174HYiezaEbN2JpuYtJ94kE5bGjXwXlsxdeGkvjmUAoY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 523825103,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/174HYiezaEbN2JpuYtJ94kE5bGjXwXlsxdeGkvjmUAoY/edit#gid=523825103"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Run an Actor and get dataset1').item.json.name }}",
+            "Linkedin URL": "={{ $('Run an Actor and get dataset1').item.json.user_link }}",
+            "Message": "={{ $json.output[0].content[0].text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin URL",
+              "displayName": "Linkedin URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Connected",
+              "displayName": "Connected",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sent",
+              "displayName": "Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2256,
+        272
+      ],
+      "id": "39698321-e9a4-49e4-8e06-a662b51d4844",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MwLEYqkPPCsvklfB",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        224
+      ],
+      "id": "1096f998-6a17-4ecd-b4b4-dcac3f4db8f6",
+      "name": "Aggregate"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor and get dataset1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor and get dataset1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor and get dataset": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Run an Actor and get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "078832dd-c3c3-4626-b503-7813c9cc707d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5c1af28f124f60998c2d95a606ebc06f31be0f2a26c0d4df2639d8a987bbf7a1"
+  },
+  "id": "7emBKBkz24z0YMgb",
+  "tags": []
+}
